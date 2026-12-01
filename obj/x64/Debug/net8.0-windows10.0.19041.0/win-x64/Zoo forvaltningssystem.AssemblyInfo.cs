@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Zoo forvaltningssystem")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c40a98462b2ae3fe82794a91e86be4a819115d4d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3e7c9cd8986120e073d08d3a8683fd64f5d01abe")]
 [assembly: System.Reflection.AssemblyProductAttribute("Zoo forvaltningssystem")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Zoo forvaltningssystem")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

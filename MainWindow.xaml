@@ -18,9 +18,11 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0" Grid.Column="1" x:Name="SelectAnimalLabel" Text="Vælg dyr:" />
+                <TextBlock Grid.Row="0" Grid.Column="1" x:Name="SelectAnimalTypeLabel" Text="Vælg dyrtype:" Visibility="Collapsed"/>
 
                 <StackPanel Grid.Row="1" Grid.Column="0" Spacing="8">
                     <Button
@@ -33,8 +35,27 @@
                         Header="Navn"
                         PlaceholderText="Indtast dyrnavn"
                         x:Name="CreateAnimalName"
-                        HorizontalAlignment="Stretch"
                         TextChanged="CreateAnimalName_TextChanged"
+                        HorizontalAlignment="Stretch"
+                        Visibility="Collapsed"/>
+                    <TextBox
+                        Header="Dyrets lyd"
+                        x:Name="DisplayAnimalSound"
+                        HorizontalAlignment="Stretch"
+                        IsReadOnly="True"
+                        Visibility="Collapsed"/>
+                    <TextBox
+                        Header="Dyrets køn"
+                        x:Name="DisplayAnimalGender"
+                        HorizontalAlignment="Stretch"
+                        IsReadOnly="True"
+                        Visibility="Collapsed"/>
+                    <TextBox
+                        Header="Lyd"
+                        PlaceholderText="Hvilken lyd laver dyret?"
+                        x:Name="CreateAnimalSound"
+                        TextChanged="CreateAnimalSound_TextChanged"
+                        HorizontalAlignment="Stretch"
                         Visibility="Collapsed"/>
                 </StackPanel>
 
@@ -48,6 +69,7 @@
                     <ComboBox
                         x:Name="SelectAnimalTypeBox"
                         HorizontalAlignment="Stretch"
+                        SelectionChanged="SelectAnimalTypeBox_SelectionChanged"
                         Visibility="Collapsed"/>
 
                     <Button
@@ -56,7 +78,26 @@
                         Click="DeleteAnimalButton_Click"
                         HorizontalAlignment="Stretch"
                         Visibility="Collapsed"/>
+
+                    <TextBlock x:Name="CreateAnimalMaleLabel" Text="Er dyret en han?" Visibility="Collapsed"/>
+
+                    <CheckBox
+                        x:Name="CreateAnimalMale"
+                        HorizontalAlignment="Stretch"
+                        Checked="CreateAnimalMale_Checked"
+                        Visibility="Collapsed"/>
                 </StackPanel>
+
+                <Button
+                    x:Name="CreateAnimal"
+                    Grid.Row="2"
+                    Grid.ColumnSpan="2"
+                    Content="Opret"
+                    Click="CreateAnimalWithInfo_Click"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,0,16"
+                    Visibility="Collapsed"/>
             </Grid>
         </Grid>
     </Grid>

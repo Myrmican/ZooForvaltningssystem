@@ -1,85 +1,142 @@
-﻿using Microsoft.Data.SqlClient;
-using Microsoft.UI.Xaml.Controls;
+﻿using Microsoft.UI.Xaml.Controls;
 using MySql.Data.MySqlClient;
 using System;
 using System.Globalization;
 
 namespace Zoo_forvaltningssystem.Src.Util
 {
+    public sealed class AnimalItem
+    {
+        public int Id { get; init; }
+        public string Label { get; init; } = string.Empty;
+
+        public override string ToString() => Label;
+    }
+
+    public sealed record AnimalDetails(
+        int Id,
+        string Type,
+        string Name,
+        bool IsMale,
+        string Sound);
+
     public class MenuItems
     {
         public static string[] animalTypes = ["Løve", "Elefant", "Zebra", "Delfin"];
 
         static TextInfo animalTypeTextInfo = new CultureInfo("en-US", false).TextInfo;
 
-        public static void initializeAnimals(MySqlConnection database, ComboBox selectAnimalBox)
+        private static string FormatAnimalLabel(string type, string name)
         {
-            using (MySqlCommand command = new MySqlCommand("SELECT id, type, name FROM zoo", database))
+            string formattedType = animalTypeTextInfo.ToTitleCase(type.ToLower());
+            string suffix = type.EndsWith("e", StringComparison.OrdinalIgnoreCase) ? "n '" : "en '";
+            return $"{formattedType}{suffix}{name}'";
+        }
+
+        public static void InitializeAnimals(MySqlConnection database, ComboBox selectAnimalBox)
+        {
+            selectAnimalBox.Items.Clear();
+
+            string query = "SELECT id, type, name FROM zoo ORDER BY id";
+            using var command = new MySqlCommand(query, database);
+            using var reader = command.ExecuteReader();
+
+            while (reader.Read())
             {
-                using (MySqlDataReader reader = command.ExecuteReader())
+                int id = reader.GetInt32("id");
+                string type = reader.GetString("type");
+                string name = reader.GetString("name");
+
+                selectAnimalBox.Items.Add(new AnimalItem
                 {
-                    while (reader.Read())
-                    {
-                        int id = reader.GetInt32("id");
-                        string type = reader.GetString("type");
-                        string name = reader.GetString("name");
-
-                        string animalType = animalTypeTextInfo.ToTitleCase(type.ToLower());
-
-                        selectAnimalBox.Items.Add(animalType + (type.EndsWith('e') ? "n '" : "en '") + name + "'");
-                    }
-                }
+                    Id = id,
+                    Label = FormatAnimalLabel(type, name)
+                });
             }
         }
 
-        public static void addAnimal(MySqlConnection database, ComboBox combo, string animalType, string animalName)
+        public static AnimalDetails? GetAnimal(MySqlConnection database, ComboBox combo)
         {
-            string query = "INSERT INTO zoo (type, name) VALUES (@Type, @Name)";
-            using (MySqlCommand command = new MySqlCommand(query, database))
+            if (combo.SelectedItem is not AnimalItem selectedAnimal)
             {
-                command.Parameters.AddWithValue("@Type", animalType);
-                command.Parameters.AddWithValue("@Name", animalName);
-                try
+                return null;
+            }
+
+            const string query = "SELECT type, name, isMale, sound FROM zoo WHERE id = @Id";
+            using var command = new MySqlCommand(query, database);
+            command.Parameters.AddWithValue("@Id", selectedAnimal.Id);
+
+            using var reader = command.ExecuteReader();
+            if (!reader.Read())
+            {
+                return null;
+            }
+
+            return new AnimalDetails(
+                selectedAnimal.Id,
+                reader.GetString("type"),
+                reader.GetString("name"),
+                reader.GetBoolean("isMale"),
+                reader.GetString("sound"));
+        }
+
+        public static void AddAnimal(
+            MySqlConnection database,
+            ComboBox combo,
+            string animalType,
+            string animalName,
+            bool isMale,
+            string animalSound)
+        {
+            string query = @"
+                INSERT INTO zoo (type, name, isMale, sound)
+                VALUES (@Type, @Name, @IsMale, @Sound);
+                SELECT LAST_INSERT_ID();";
+
+            using var command = new MySqlCommand(query, database);
+            command.Parameters.AddWithValue("@Type", animalType);
+            command.Parameters.AddWithValue("@Name", animalName);
+            command.Parameters.AddWithValue("@IsMale", isMale);
+            command.Parameters.AddWithValue("@Sound", animalSound);
+
+            try
+            {
+                long insertedId = Convert.ToInt64(command.ExecuteScalar());
+
+                combo.Items.Add(new AnimalItem
                 {
-                    command.ExecuteNonQuery();
-                    string animalTypeFormatted = animalTypeTextInfo.ToTitleCase(animalType.ToLower());
-                    combo.Items.Add(animalTypeFormatted + (animalType.EndsWith('e') ? "n '" : "en '") + animalName + "'");
-                }
-                catch (Exception ex)
-                {
-                    combo.Text = $"Error: {ex.Message}";
-                }
-                finally
-                {
-                    database.Close();
-                }
+                    Id = (int)insertedId,
+                    Label = FormatAnimalLabel(animalType, animalName)
+                });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"SQL Error: {ex.Message}");
             }
         }
 
-        public static void deleteAnimal(MySqlConnection database, ComboBox combo)
+        public static void DeleteAnimal(MySqlConnection database, ComboBox combo)
         {
-            object selectedItem = combo.SelectedItem;
-            if (selectedItem != null)
+            if (combo.SelectedItem is not AnimalItem selectedAnimal)
             {
-                string query = "DELETE FROM zoo WHERE id = @Id";
-                using (MySqlCommand command = new MySqlCommand(query, database))
+                return;
+            }
+
+            string query = "DELETE FROM zoo WHERE id = @Id";
+            using var command = new MySqlCommand(query, database);
+            command.Parameters.AddWithValue("@Id", selectedAnimal.Id);
+
+            try
+            {
+                int rowsAffected = command.ExecuteNonQuery();
+                if (rowsAffected > 0)
                 {
-                    command.Parameters.AddWithValue("@Id", combo.SelectedIndex);
-
-                    try
-                    {
-                        command.ExecuteNonQuery();
-
-                        combo.Items.Remove(selectedItem);
-                    }
-                    catch (Exception ex)
-                    {
-                        combo.Text = $"Error: {ex.Message}";
-                    } finally
-                    {
-                        database.Close();
-                    }
+                    combo.Items.Remove(selectedAnimal);
                 }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"SQL Error: {ex.Message}");
             }
         }
     }

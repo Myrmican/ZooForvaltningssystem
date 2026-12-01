@@ -18,45 +18,86 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <TextBlock x:ConnectionId='3' Grid.Row="0" Grid.Column="1" x:Name="SelectAnimalLabel" Text="Vælg dyr:" />
+                <TextBlock x:ConnectionId='4' Grid.Row="0" Grid.Column="1" x:Name="SelectAnimalTypeLabel" Text="Vælg dyrtype:" Visibility="Collapsed"/>
 
                 <StackPanel Grid.Row="1" Grid.Column="0" Spacing="8">
-                    <Button x:ConnectionId='7'
+                    <Button x:ConnectionId='11'
                         x:Name="RegisterAnimalButton"
                         Content="Opret dyr"
                                                           
                         HorizontalAlignment="Stretch" />
 
-                    <TextBox x:ConnectionId='8'
+                    <TextBox x:ConnectionId='12'
                         Header="Navn"
                         PlaceholderText="Indtast dyrnavn"
                         x:Name="CreateAnimalName"
-                        HorizontalAlignment="Stretch"
                                                                   
+                        HorizontalAlignment="Stretch"
+                        Visibility="Collapsed"/>
+                    <TextBox x:ConnectionId='13'
+                        Header="Dyrets lyd"
+                        x:Name="DisplayAnimalSound"
+                        HorizontalAlignment="Stretch"
+                        IsReadOnly="True"
+                        Visibility="Collapsed"/>
+                    <TextBox x:ConnectionId='14'
+                        Header="Dyrets køn"
+                        x:Name="DisplayAnimalGender"
+                        HorizontalAlignment="Stretch"
+                        IsReadOnly="True"
+                        Visibility="Collapsed"/>
+                    <TextBox x:ConnectionId='15'
+                        Header="Lyd"
+                        PlaceholderText="Hvilken lyd laver dyret?"
+                        x:Name="CreateAnimalSound"
+                                                                   
+                        HorizontalAlignment="Stretch"
                         Visibility="Collapsed"/>
                 </StackPanel>
 
                 <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
-                    <ComboBox x:ConnectionId='4'
+                    <ComboBox x:ConnectionId='6'
                         x:Name="SelectAnimalBox"
                         HorizontalAlignment="Stretch"
                         PlaceholderText="Vælg dyr"
                                                                             />
 
-                    <ComboBox x:ConnectionId='5'
+                    <ComboBox x:ConnectionId='7'
                         x:Name="SelectAnimalTypeBox"
                         HorizontalAlignment="Stretch"
+                                                                               
                         Visibility="Collapsed"/>
 
-                    <Button x:ConnectionId='6'
+                    <Button x:ConnectionId='8'
                         x:Name="DeleteAnimalButton"
                         Content="Slet dyr"
                                                         
                         HorizontalAlignment="Stretch"
                         Visibility="Collapsed"/>
+
+                    <TextBlock x:ConnectionId='9' x:Name="CreateAnimalMaleLabel" Text="Er dyret en han?" Visibility="Collapsed"/>
+
+                    <CheckBox x:ConnectionId='10'
+                        x:Name="CreateAnimalMale"
+                        HorizontalAlignment="Stretch"
+                                                          
+                        Visibility="Collapsed"/>
                 </StackPanel>
+
+                <Button x:ConnectionId='5'
+                    x:Name="CreateAnimal"
+                    Grid.Row="2"
+                    Grid.ColumnSpan="2"
+                    Content="Opret"
+                                                      
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,0,16"
+                    Visibility="Collapsed"/>
             </Grid>
         </Grid>
     </Grid>
